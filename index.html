@@ -1,36 +1,204 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Nexora</title>
-    <meta
-      name="description"
-      content="A minimal, interactive AI workspace shell featuring an expandable multimodal prompt composer."
-    />
-    <meta property="og:title" content="Nexora" />
-    <meta
-      property="og:description"
-      content="A minimal, interactive AI workspace shell featuring an expandable multimodal prompt composer."
-    />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#f9f9fb" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Nexora" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexora AI and Nexai Code</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Outfit:wght@500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--page:#fff;--side:#eaf0f6;--canvas:#f3f6f9;--ink:#0f1b2d;--dim:#56657a}
+html{scroll-behavior:smooth}
+body{font:400 16px/1.65 Inter,system-ui,sans-serif;background:var(--page);color:var(--ink)}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.12}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit;border:0;background:none}
+button{cursor:pointer}
+:focus-visible{outline:2px solid #2f6fd6;outline-offset:2px}
+.wrap{width:min(1120px,100% - 40px);margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+.logo{display:flex;align-items:center;gap:9px;font:600 20px Outfit,sans-serif}
+.n{display:inline-grid;place-items:center;width:28px;height:28px;border:2px solid;border-radius:8px;font:600 14px Outfit,sans-serif;flex:none}
+nav{display:flex;gap:28px;font-size:15px;color:var(--dim)}
+nav a:hover{color:var(--ink)}
+.hero{padding:72px 0 44px}
+h1{font-size:clamp(2.4rem,6vw,4.4rem);max-width:760px}
+.lead{font-size:1.15rem;color:var(--dim);max-width:560px;margin:20px 0 28px}
+.btn{display:inline-block;background:var(--ink);color:#fff;border-radius:99px;padding:11px 24px;font-weight:500;transition:background .2s}
+.btn:hover{background:#26395a}
+
+.app{display:grid;grid-template-columns:220px 1fr;background:var(--side);border-radius:20px;padding:8px;min-height:560px;font-size:14px;scroll-margin-top:16px}
+aside{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:14px 12px}
+aside b{display:flex;align-items:center;gap:9px}
+.new{background:#fff;border-radius:10px;padding:9px 12px;width:100%;text-align:left;font-weight:500}
+.muted{color:var(--dim)}
+.guest{margin-top:auto}
+.canvas{position:relative;overflow:hidden;background:var(--canvas);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 18px;text-align:center}
+.canvas>:not(#flakes){position:relative}
+#flakes{position:absolute;inset:0;pointer-events:none}
+#flakes i{position:absolute;top:-8px;width:6px;height:6px;border-radius:50%;background:#a9c4dd;animation:fall linear infinite}
+.canvas h2{display:flex;align-items:center;gap:12px;font-size:clamp(1.5rem,3vw,2.1rem)}
+.mark{position:relative}
+.hat{position:absolute;width:24px;top:-15px;left:-8px}
+.snowbtn{align-self:flex-end;margin:28px max(0px,calc(50% - 270px)) 10px 0;background:var(--ink);color:#fff;border-radius:99px;padding:5px 14px;font-size:12px}
+.compose{display:flex;align-items:center;gap:10px;width:min(540px,100%);background:#fff;border-radius:99px;padding:9px 9px 9px 22px;box-shadow:0 2px 10px #0f1b2d12}
+.compose::before{content:"";position:absolute;left:28px;right:28px;top:-5px;height:9px;background:#fff;border-radius:60% 40% 3px 3px;box-shadow:0 -1px 3px #0f1b2d22}
+.compose{position:relative}
+.compose input{flex:1;min-width:0;outline:0}
+.compose:focus-within{box-shadow:0 4px 18px #0f1b2d26}
+.compose .btn{padding:6px 18px}
+.modes{display:flex;gap:6px;margin:16px 0 22px}
+.modes button{border-radius:99px;padding:6px 20px}
+.modes [aria-pressed=true]{background:var(--ink);color:#fff}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:600px}
+.chips button{background:#fff;border-radius:99px;padding:8px 16px}
+.chips button:hover{background:var(--side)}
+.nosnow #flakes,.nosnow .hat,.nosnow .compose::before{display:none}
+
+.split{padding-top:112px}
+.split h2{font-size:clamp(1.8rem,3.4vw,2.6rem);margin-bottom:8px}
+.split>div{margin-bottom:28px}
+.split>div>p{color:var(--dim);max-width:560px}
+dl{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+dl>div{grid-column:span 2;background:var(--canvas);border-radius:20px;padding:24px;min-height:160px}
+dl>div:first-child{grid-column:span 4;grid-row:span 2;background:var(--side);display:flex;flex-direction:column;justify-content:flex-end;padding:32px}
+dl>div:first-child dt{font-size:clamp(1.5rem,3vw,2.2rem)}
+#code dl>div:first-child{background:var(--ink);color:#fff}
+#code dl>div:first-child dd{color:#c5d2e4}
+dt{font:600 1.15rem Outfit,sans-serif;margin-bottom:6px}
+dd{color:var(--dim);font-size:15px}
+.note{margin-top:96px;background:var(--canvas);border-radius:14px;padding:18px 22px;font-size:13px;color:var(--dim)}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:32px 0;font-size:14px;color:var(--dim)}
+@keyframes fall{to{transform:translateY(640px)}}
+@media(max-width:780px){.app{grid-template-columns:1fr}aside{display:none}.split{padding-top:80px}dl>div{grid-column:span 3}dl>div:first-child{grid-column:span 6}.snowbtn{margin-right:0}}
+@media(max-width:520px){dl>div,dl>div:first-child{grid-column:span 6}.logo span:last-child{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#flakes{display:none}}
+header{position:sticky;top:12px;z-index:10;margin-top:12px;background:var(--side);border-radius:99px;padding:8px 8px 8px 20px;box-shadow:0 8px 24px -14px #0f1b2d55;gap:12px}
+header .btn{padding:7px 22px}
+#workspace,#features,#code{scroll-margin-top:84px}
+#features,#code{scroll-margin-top:0}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.soft{background:var(--side);color:var(--ink)}
+.soft:hover{background:#dbe5ef}
+.cta{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-top:112px}
+.cta>div{border-radius:20px;padding:36px;background:var(--side)}
+.cta>.talk{background:var(--ink);color:#fff}
+.cta h2{font-size:clamp(2rem,5vw,3.2rem);margin-bottom:8px}
+.cta h3{margin-bottom:8px;font-size:1.3rem}
+.cta p{margin-bottom:22px}
+.talk .btn{background:#fff;color:var(--ink)}
+.cta a:not(.btn){font-weight:600;text-decoration:underline}
+.note{margin-top:12px;border-radius:20px}
+footer{display:block;padding:64px 0 24px}
+.links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
+.links nav{display:flex;flex-wrap:wrap;gap:22px}
+.word{display:block;width:max-content;margin:40px auto 0;font:600 clamp(3.2rem,15vw,11rem)/1.2 Outfit,sans-serif;letter-spacing:-.04em;white-space:nowrap;cursor:default;user-select:none}
+.word span{display:inline-block}
+.word span:hover{animation:jiggle .6s ease}
+.word span.gap{width:.25em}
+@keyframes jiggle{25%{transform:translateY(-.18em)}50%{transform:translate(-.08em,-.1em) rotate(-8deg)}75%{transform:translate(.08em,-.05em) rotate(8deg)}}
+@media(max-width:780px){.cta{grid-template-columns:1fr;margin-top:80px}}
+@media(max-width:520px){header nav{gap:12px;font-size:13px}header nav a:not([href="#code"]){display:none}}
+@media(prefers-reduced-motion:reduce){.word span:hover{animation:none}}
+footer{background:#000;color:#aab6c8;margin-top:80px;padding:56px 0 24px}
+footer .links nav{color:#fff}
+footer .links nav a:hover{text-decoration:underline;color:#fff}
+footer .word{color:#fff}
+footer :focus-visible{outline-color:#8ab8ff}
+footer{background:#0e0e10;color:#a1a1aa}
+.cols{display:grid;grid-template-columns:2fr 1fr 1fr 1.4fr;gap:40px}
+.cols>div{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.cols .logo,.cols .go{color:#fff}
+.cols p{max-width:330px}
+.cols h4{font:500 12px "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase}
+.cols a:hover{color:#fff}
+.cols .go{font-weight:600}
+.cols .go+p{font-size:14px;margin-top:-6px}
+footer small{display:block;margin-top:48px}
+@media(max-width:780px){.cols{grid-template-columns:1fr 1fr}.cols>.brand{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header class="wrap" id="top">
+  <a class="logo" href="#top"><span class="n">N</span><span>Nexora</span></a>
+  <nav><a href="#workspace">Workspace</a><a href="#features">Features</a><a href="#code">Nexai Code</a></nav>
+  <a class="btn" href="https://hotfinixbrave-spax-ai-backend.hf.space/" target="_blank" rel="noopener">Chat</a>
+</header>
+<main class="wrap">
+  <div class="hero">
+    <h1>Your models, files and research in one place</h1>
+    <p class="lead">Nexora runs models in your browser or connects to your own API keys, and works with your documents, images and voice.</p>
+    <div class="actions"><a class="btn" href="https://hotfinixbrave-spax-ai-backend.hf.space/" target="_blank" rel="noopener">Start chatting</a><a class="btn soft" href="#workspace">See the workspace</a></div>
+  </div>
+
+  <div class="app" id="workspace">
+    <aside>
+      <b><span class="n">N</span>Nexora</b>
+      <button class="new" type="button" id="new">New chat</button>
+      <span>Live dock</span><span>Plugins</span><span>More</span>
+      <span class="muted">Projects</span><span>my-app</span><span>docs</span>
+      <span class="muted">Chats</span><span>Weekend plans</span><span>Using @files</span>
+      <span class="guest">Guest session<br><span class="muted">Sign in to sync</span></span>
+    </aside>
+    <div class="canvas" id="canvas">
+      <div id="flakes"></div>
+      <h2><span class="n mark">N<svg class="hat" viewBox="0 0 24 22"><path d="M3 16C4 5 12 0 20 8l-5 1 2 7z" fill="#d9363e"/><rect x="1" y="14" width="18" height="5" rx="2.5" fill="#fff"/><circle cx="20" cy="9" r="3" fill="#fff"/></svg></span>Hi. What can I help with?</h2>
+      <button class="snowbtn" type="button" id="snow">❄ Hide snow</button>
+      <div class="compose"><input id="ask" placeholder="Ask anything" aria-label="Ask anything (preview)"><a class="btn" href="https://hotfinixbrave-spax-ai-backend.hf.space/" target="_blank" rel="noopener">Chat</a></div>
+      <div class="modes"><button type="button" aria-pressed="true">Chat</button><button type="button" aria-pressed="false">Task</button></div>
+      <div class="chips"><button type="button">Brainstorm weekend plans</button><button type="button">Summarize an article</button><button type="button">Draft a friendly email</button><button type="button">Plan a quick dinner</button><button type="button">Explain a topic simply</button></div>
+    </div>
+  </div>
+
+  <section class="split" id="features">
+    <div><h2>What you can do in Nexora</h2><p>Chat normally, or switch to Task mode for harder problems.</p></div>
+    <dl>
+      <div><dt>Run models locally</dt><dd>Qwen 3.5, Qwen 3 and SmolLM2 on WebGPU.</dd></div>
+      <div><dt>Use your own keys</dt><dd>Connect any OpenAI-compatible endpoint.</dd></div>
+      <div><dt>Open your files</dt><dd>PDF, Word, spreadsheets, slides, code and images.</dd></div>
+      <div><dt>Research the web</dt><dd>Multi-step research with a synthesized answer.</dd></div>
+      <div><dt>Add tools</dt><dd>Slash skills, custom commands and MCP tools.</dd></div>
+      <div><dt>Keep your work</dt><dd>Folders, chat search and saved memories.</dd></div>
+    </dl>
+  </section>
+
+  <section class="split" id="code">
+    <div><h2>Nexai Code</h2><p>Your AI coding workspace. A desktop app inspired by Codex, for working on projects with AI agents.</p></div>
+    <dl>
+      <div><dt>AI coding agents</dt><dd>Delegate tasks and follow progress.</dd></div>
+      <div><dt>Terminal</dt><dd>Run commands inside the workspace.</dd></div>
+      <div><dt>Projects</dt><dd>Explore projects and edit files.</dd></div>
+      <div><dt>Multiple models</dt><dd>Choose the model for the job.</dd></div>
+      <div><dt>Desktop control</dt><dd>A focused desktop workflow.</dd></div>
+      <div><dt>Voice assistance</dt><dd>Speak your prompts.</dd></div>
+    </dl>
+  </section>
+
+  <section class="cta">
+    <div class="talk"><h2>Let’s chat 🙂</h2><p>Ask a question, bring a file or start with an idea.</p><a class="btn" href="https://hotfinixbrave-spax-ai-backend.hf.space/" target="_blank" rel="noopener">Open Nexora chat</a></div>
+    <div><h3>Here to code?</h3><p>See what Nexai Code does with your projects.</p><a href="#code">Explore Nexai Code</a></div>
+  </section>
+  <p class="note">Local models need a WebGPU-supported browser and download weights on first use. Your own providers need your API keys. Server-side research and owner-level keys depend on server environment variables.</p>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div class="brand"><a class="logo" href="#top"><span class="n">N</span>Nexora</a><p>Nexora is the AI workspace for chat, files, research and your own models.</p></div>
+      <div><h4>Product</h4><a href="#workspace">Workspace</a><a href="#features">Features</a><a href="#top">Back to top</a></div>
+      <div><h4>Ecosystem</h4><a href="#features">Nexora AI</a><a href="#code">Nexai Code</a></div>
+      <div><h4>Chat</h4><a class="go" href="https://hotfinixbrave-spax-ai-backend.hf.space/" target="_blank" rel="noopener">Open Nexora ↗</a><p>Start a conversation in your browser.</p></div>
+    </div>
+    <small>© 2026 Nexora AI and Nexai Code</small>
+    <div class="word" aria-label="Nexora AI"><b aria-hidden="true" style="font-weight:inherit"><span>N</span><span>e</span><span>x</span><span>o</span><span>r</span><span>a</span><span class="gap"></span><span>A</span><span>I</span></b></div>
+  </div>
+</footer>
+<script>
+const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s);
+for(let i=0;i<28;i++){const f=document.createElement('i');f.style.cssText=`left:${(i*37)%100}%;animation-duration:${14+i%9}s;animation-delay:-${(i*7)%20}s`;$('#flakes').append(f)}
+$('#snow').onclick=e=>e.target.textContent=$('#canvas').classList.toggle('nosnow')?'❄ Show snow':'❄ Hide snow';
+all('.modes button').forEach(b=>b.onclick=()=>all('.modes button').forEach(x=>x.setAttribute('aria-pressed',x===b)));
+all('.chips button').forEach(b=>b.onclick=()=>{$('#ask').value=b.textContent;$('#ask').focus()});
+$('#new').onclick=()=>{$('#ask').value='';$('#ask').focus()};
+</script>
+</body>
 </html>
